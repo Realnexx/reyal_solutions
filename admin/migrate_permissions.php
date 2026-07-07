@@ -1,0 +1,2 @@
+<?php
+// unused migration script

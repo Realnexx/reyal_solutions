@@ -1,0 +1,820 @@
+erDiagram
+
+%% =========================
+%% 0. CORE TABLES
+%% =========================
+
+users {
+  BIGINT id PK
+  ENUM user_type
+  VARCHAR email
+  VARCHAR username
+  VARCHAR password_hash
+  ENUM status
+  VARCHAR first_name
+  VARCHAR middle_name
+  VARCHAR last_name
+  VARCHAR display_name
+  VARCHAR phone
+  VARCHAR avatar_path
+  DATETIME last_login_at
+  DATETIME email_verified_at
+  TINYINT require_password_change
+  TINYINT two_factor_enabled
+  DATETIME created_at
+  DATETIME updated_at
+  DATETIME deleted_at
+}
+
+roles {
+  BIGINT id PK
+  VARCHAR name
+  VARCHAR slug
+  VARCHAR description
+  TINYINT is_system
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+permissions {
+  BIGINT id PK
+  VARCHAR module
+  VARCHAR action
+  VARCHAR slug
+  VARCHAR description
+  DATETIME created_at
+}
+
+role_permissions {
+  BIGINT role_id PK
+  BIGINT permission_id PK
+  TINYINT granted
+}
+
+user_roles {
+  BIGINT user_id PK
+  BIGINT role_id PK
+  DATETIME assigned_at
+  BIGINT assigned_by
+}
+
+login_attempts {
+  BIGINT id PK
+  VARCHAR email
+  VARCHAR ip_address
+  VARCHAR user_agent
+  TINYINT succeeded
+  DATETIME attempted_at
+}
+
+password_resets {
+  BIGINT id PK
+  BIGINT user_id
+  VARCHAR token_hash
+  DATETIME expires_at
+  DATETIME used_at
+  DATETIME created_at
+}
+
+user_sessions {
+  BIGINT id PK
+  BIGINT user_id
+  VARCHAR session_id
+  VARCHAR ip_address
+  VARCHAR user_agent
+  DATETIME started_at
+  DATETIME last_seen_at
+  DATETIME ended_at
+}
+
+audit_logs {
+  BIGINT id PK
+  BIGINT actor_user_id
+  VARCHAR action
+  VARCHAR entity_type
+  BIGINT entity_id
+  VARCHAR summary
+  JSON meta
+  VARCHAR ip_address
+  VARCHAR user_agent
+  DATETIME created_at
+}
+
+system_settings {
+  BIGINT id PK
+  VARCHAR key
+  TEXT value
+  JSON value_json
+  BIGINT updated_by
+  DATETIME updated_at
+}
+
+user_settings {
+  BIGINT id PK
+  BIGINT user_id
+  VARCHAR key
+  TEXT value
+  JSON value_json
+  DATETIME updated_at
+}
+
+feedback_entries {
+  BIGINT id PK
+  BIGINT user_id
+  ENUM category
+  VARCHAR module
+  TEXT message
+  VARCHAR contact_email
+  ENUM priority
+  ENUM status
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+%% =========================
+%% 1. PARISHIONERS
+%% =========================
+
+bec_zones {
+  BIGINT id PK
+  VARCHAR name
+  VARCHAR code
+  VARCHAR description
+  DATETIME created_at
+}
+
+families {
+  BIGINT id PK
+  VARCHAR family_name
+  VARCHAR address_line1
+  VARCHAR address_line2
+  VARCHAR barangay
+  VARCHAR city
+  VARCHAR province
+  VARCHAR postal_code
+  VARCHAR purok_zone
+  BIGINT bec_zone_id
+  VARCHAR primary_contact_phone
+  VARCHAR primary_contact_email
+  TEXT notes
+  DATETIME created_at
+  DATETIME updated_at
+  DATETIME deleted_at
+}
+
+members {
+  BIGINT id PK
+  VARCHAR member_code
+  BIGINT family_id
+  BIGINT bec_zone_id
+  VARCHAR first_name
+  VARCHAR middle_name
+  VARCHAR last_name
+  VARCHAR suffix
+  ENUM sex
+  DATE birth_date
+  ENUM civil_status
+  VARCHAR occupation
+  VARCHAR phone
+  VARCHAR email
+  VARCHAR address_line1
+  VARCHAR address_line2
+  VARCHAR barangay
+  VARCHAR city
+  VARCHAR province
+  VARCHAR postal_code
+  ENUM status
+  DATETIME status_changed_at
+  VARCHAR photo_path
+  TEXT notes
+  DATETIME created_at
+  DATETIME updated_at
+  DATETIME deleted_at
+}
+
+member_relationships {
+  BIGINT id PK
+  BIGINT family_id
+  BIGINT member_id
+  ENUM relationship
+  TINYINT is_primary_contact
+  DATETIME created_at
+}
+
+media_assets {
+  BIGINT id PK
+  BIGINT owner_user_id
+  BIGINT owner_member_id
+  ENUM kind
+  VARCHAR file_path
+  VARCHAR original_name
+  VARCHAR mime_type
+  BIGINT size_bytes
+  JSON meta
+  DATETIME created_at
+}
+
+%% =========================
+%% 2. MINISTRIES & VOLUNTEERS
+%% =========================
+
+ministries {
+  BIGINT id PK
+  VARCHAR name
+  TEXT description
+  ENUM status
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+ministry_members {
+  BIGINT ministry_id PK
+  BIGINT member_id PK
+  VARCHAR role_title
+  DATE joined_at
+  DATE left_at
+}
+
+volunteers {
+  BIGINT id PK
+  BIGINT member_id
+  BIGINT user_id
+  ENUM status
+  BIGINT approved_by
+  DATETIME approved_at
+  TEXT notes
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+volunteer_skills {
+  BIGINT id PK
+  VARCHAR name
+}
+
+volunteer_skill_map {
+  BIGINT volunteer_id PK
+  BIGINT skill_id PK
+  ENUM level
+}
+
+%% =========================
+%% 3. EVENTS & MASS
+%% =========================
+
+venues {
+  BIGINT id PK
+  VARCHAR name
+  VARCHAR address
+  TEXT notes
+}
+
+events {
+  BIGINT id PK
+  VARCHAR title
+  TEXT description
+  BIGINT venue_id
+  DATETIME start_at
+  DATETIME end_at
+  ENUM status
+  BIGINT organizer_user_id
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+event_volunteers {
+  BIGINT event_id PK
+  BIGINT volunteer_id PK
+  VARCHAR assignment_role
+  DECIMAL hours_worked
+  TEXT notes
+}
+
+event_attendance {
+  BIGINT id PK
+  BIGINT event_id
+  BIGINT member_id
+  VARCHAR guest_name
+  DATETIME attended_at
+}
+
+mass_schedules {
+  BIGINT id PK
+  VARCHAR title
+  BIGINT celebrant_user_id
+  BIGINT venue_id
+  DATETIME start_at
+  VARCHAR recurrence_rule
+  ENUM status
+  DATETIME created_at
+}
+
+mass_intentions {
+  BIGINT id PK
+  BIGINT mass_schedule_id
+  VARCHAR intention_text
+  BIGINT requested_by_member_id
+  DECIMAL stipend_amount
+  ENUM paid_status
+  DATETIME created_at
+}
+
+%% =========================
+%% 4. SACRAMENTS
+%% =========================
+
+sacrament_types {
+  BIGINT id PK
+  VARCHAR name
+  VARCHAR slug
+  TINYINT active
+  INT sort_order
+}
+
+sacrament_requests {
+  BIGINT id PK
+  BIGINT sacrament_type_id
+  BIGINT member_id
+  BIGINT requested_by_member_id
+  DATETIME scheduled_at
+  BIGINT venue_id
+  BIGINT celebrant_user_id
+  ENUM status
+  TEXT notes
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+sacrament_sponsors {
+  BIGINT id PK
+  BIGINT sacrament_request_id
+  VARCHAR sponsor_name
+  BIGINT sponsor_member_id
+  VARCHAR role_label
+}
+
+sacrament_requirements {
+  BIGINT id PK
+  BIGINT sacrament_type_id
+  VARCHAR name
+  TINYINT is_required
+}
+
+sacrament_request_requirements {
+  BIGINT id PK
+  BIGINT sacrament_request_id
+  BIGINT requirement_id
+  ENUM status
+  BIGINT media_asset_id
+  VARCHAR notes
+  DATETIME updated_at
+}
+
+sacrament_payments {
+  BIGINT id PK
+  BIGINT sacrament_request_id
+  DECIMAL amount
+  ENUM payment_type
+  DATETIME paid_at
+  ENUM status
+  VARCHAR reference_no
+  BIGINT received_by_user_id
+  VARCHAR notes
+}
+
+sacrament_certificates {
+  BIGINT id PK
+  BIGINT sacrament_request_id
+  VARCHAR certificate_no
+  BIGINT file_media_id
+  DATETIME issued_at
+  BIGINT issued_by_user_id
+}
+
+sacrament_baptism_details {
+  BIGINT sacrament_request_id PK
+  VARCHAR birth_place
+  VARCHAR father_name
+  VARCHAR mother_name
+}
+
+sacrament_first_communion_details {
+  BIGINT sacrament_request_id PK
+  BIGINT catechism_class_id
+}
+
+sacrament_confirmation_details {
+  BIGINT sacrament_request_id PK
+  VARCHAR confirmation_name
+  BIGINT catechism_class_id
+}
+
+sacrament_marriage_details {
+  BIGINT sacrament_request_id PK
+  BIGINT groom_member_id
+  BIGINT bride_member_id
+  TEXT canonical_interview_notes
+}
+
+sacrament_funeral_details {
+  BIGINT sacrament_request_id PK
+  VARCHAR deceased_name
+  VARCHAR burial_place
+  DATE burial_date
+}
+
+sacrament_blessing_details {
+  BIGINT sacrament_request_id PK
+  VARCHAR blessing_type
+  VARCHAR location
+}
+
+%% =========================
+%% 5. CATECHISM / FORMATION
+%% =========================
+
+catechism_classes {
+  BIGINT id PK
+  VARCHAR name
+  VARCHAR section
+  VARCHAR schedule_text
+  BIGINT catechist_user_id
+  ENUM status
+  DATETIME created_at
+}
+
+catechism_enrollments {
+  BIGINT catechism_class_id PK
+  BIGINT member_id PK
+  DATETIME enrolled_at
+}
+
+catechism_attendance {
+  BIGINT id PK
+  BIGINT catechism_class_id
+  BIGINT member_id
+  DATE class_date
+  ENUM status
+}
+
+%% =========================
+%% 6. FINANCIAL
+%% =========================
+
+donation_types {
+  BIGINT id PK
+  VARCHAR name
+}
+
+donations {
+  BIGINT id PK
+  BIGINT donation_type_id
+  BIGINT donor_member_id
+  VARCHAR donor_name
+  DECIMAL amount
+  TINYINT in_kind
+  DATETIME donated_at
+  BIGINT received_by_user_id
+  TEXT notes
+}
+
+donation_items {
+  BIGINT id PK
+  BIGINT donation_id
+  VARCHAR item_name
+  DECIMAL quantity
+  VARCHAR unit
+  DECIMAL estimated_value
+}
+
+income_categories {
+  BIGINT id PK
+  VARCHAR name
+}
+
+income_entries {
+  BIGINT id PK
+  BIGINT category_id
+  VARCHAR reference_type
+  BIGINT reference_id
+  DECIMAL amount
+  DATETIME received_at
+  BIGINT received_by_user_id
+  TEXT notes
+}
+
+expense_categories {
+  BIGINT id PK
+  VARCHAR name
+}
+
+expense_entries {
+  BIGINT id PK
+  BIGINT category_id
+  DECIMAL amount
+  DATETIME spent_at
+  VARCHAR paid_to
+  TEXT notes
+  BIGINT created_by_user_id
+}
+
+receipts {
+  BIGINT id PK
+  VARCHAR receipt_no
+  VARCHAR payer_name
+  DECIMAL amount
+  DATETIME issued_at
+  BIGINT issued_by_user_id
+  VARCHAR reference_type
+  BIGINT reference_id
+  BIGINT file_media_id
+}
+
+%% =========================
+%% 7. SUPPLIES / INVENTORY
+%% =========================
+
+supplies {
+  BIGINT id PK
+  VARCHAR name
+  VARCHAR sku
+  VARCHAR unit
+  DECIMAL current_qty
+  DECIMAL reorder_level
+  DATETIME created_at
+}
+
+supply_movements {
+  BIGINT id PK
+  BIGINT supply_id
+  ENUM movement_type
+  DECIMAL quantity
+  VARCHAR reference_type
+  BIGINT reference_id
+  VARCHAR notes
+  DATETIME moved_at
+  BIGINT moved_by_user_id
+}
+
+%% =========================
+%% 8. ANNOUNCEMENTS / PRAYER / GALLERY
+%% =========================
+
+announcements {
+  BIGINT id PK
+  VARCHAR title
+  TEXT body
+  ENUM status
+  DATETIME published_at
+  BIGINT created_by_user_id
+  DATETIME created_at
+  DATETIME updated_at
+}
+
+prayer_requests {
+  BIGINT id PK
+  BIGINT requester_member_id
+  VARCHAR requester_name
+  TEXT intention
+  ENUM status
+  DATETIME created_at
+}
+
+gallery_albums {
+  BIGINT id PK
+  VARCHAR title
+  TEXT description
+  BIGINT created_by_user_id
+  DATETIME created_at
+}
+
+gallery_items {
+  BIGINT album_id PK
+  BIGINT media_id PK
+  INT sort_order
+}
+
+%% =========================
+%% 9. PASTORAL
+%% =========================
+
+pastoral_visits {
+  BIGINT id PK
+  BIGINT member_id
+  BIGINT family_id
+  DATETIME scheduled_at
+  DATETIME visited_at
+  BIGINT priest_user_id
+  TEXT notes
+  ENUM status
+  DATETIME created_at
+}
+
+home_blessings {
+  BIGINT id PK
+  BIGINT family_id
+  VARCHAR address
+  DATETIME scheduled_at
+  DATETIME blessed_at
+  BIGINT priest_user_id
+  TEXT notes
+  ENUM status
+  DATETIME created_at
+}
+
+%% =========================
+%% 10. CERTIFICATES
+%% =========================
+
+certificate_types {
+  BIGINT id PK
+  VARCHAR name
+  VARCHAR slug
+}
+
+certificate_requests {
+  BIGINT id PK
+  BIGINT certificate_type_id
+  BIGINT member_id
+  BIGINT requested_by_member_id
+  ENUM status
+  DECIMAL fee_amount
+  ENUM paid_status
+  DATETIME released_at
+  BIGINT file_media_id
+  TEXT notes
+  DATETIME created_at
+}
+
+%% =========================
+%% 11. OUTREACH (Balay sa Kabos)
+%% =========================
+
+outreach_projects {
+  BIGINT id PK
+  VARCHAR name
+  TEXT description
+  DATE start_date
+  DATE end_date
+  ENUM status
+  BIGINT created_by_user_id
+  DATETIME created_at
+}
+
+outreach_beneficiaries {
+  BIGINT id PK
+  BIGINT project_id
+  BIGINT member_id
+  VARCHAR full_name
+  VARCHAR address
+  VARCHAR phone
+  TEXT notes
+}
+
+outreach_distributions {
+  BIGINT id PK
+  BIGINT project_id
+  BIGINT beneficiary_id
+  DATETIME distributed_at
+  TEXT notes
+}
+
+outreach_distribution_items {
+  BIGINT id PK
+  BIGINT distribution_id
+  VARCHAR item_name
+  DECIMAL quantity
+  VARCHAR unit
+}
+
+%% =========================
+%% RELATIONSHIPS (from core/config/db.sql FKs)
+%% =========================
+
+roles ||--o{ role_permissions : has
+permissions ||--o{ role_permissions : allowed
+
+users ||--o{ user_roles : has
+roles ||--o{ user_roles : assigned
+users ||--o{ user_roles : assigned_by
+
+users ||--o{ password_resets : resets
+users ||--o{ user_sessions : maintains
+users ||--o{ audit_logs : triggers
+users ||--o{ system_settings : updates
+users ||--o{ user_settings : owns
+users ||--o{ feedback_entries : submits
+
+bec_zones ||--o{ families : contains
+families ||--o{ members : contains
+bec_zones ||--o{ members : zones
+
+families ||--o{ member_relationships : contains
+members ||--o{ member_relationships : has
+
+users ||--o{ media_assets : owns
+members ||--o{ media_assets : owns
+
+ministries ||--o{ ministry_members : includes
+members ||--o{ ministry_members : joins
+
+users ||--o| volunteers : maps_to
+members ||--o| volunteers : maps_to
+users ||--o{ volunteers : approves
+
+volunteers ||--o{ volunteer_skill_map : has
+volunteer_skills ||--o{ volunteer_skill_map : includes
+
+venues ||--o{ events : occurs
+users ||--o{ events : organizes
+
+events ||--o{ event_volunteers : assigns
+volunteers ||--o{ event_volunteers : volunteers
+
+events ||--o{ event_attendance : tracks
+members ||--o{ event_attendance : attends
+
+venues ||--o{ mass_schedules : holds
+users ||--o{ mass_schedules : celebrates
+mass_schedules ||--o{ mass_intentions : has
+members ||--o{ mass_intentions : requests
+
+sacrament_types ||--o{ sacrament_requests : type
+members ||--o{ sacrament_requests : subject
+members ||--o{ sacrament_requests : requested_by
+venues ||--o{ sacrament_requests : venue
+users ||--o{ sacrament_requests : celebrant
+
+sacrament_requests ||--o{ sacrament_sponsors : sponsors
+members ||--o{ sacrament_sponsors : sponsor_member
+
+sacrament_types ||--o{ sacrament_requirements : requires
+sacrament_requests ||--o{ sacrament_request_requirements : checklist
+sacrament_requirements ||--o{ sacrament_request_requirements : item
+media_assets ||--o{ sacrament_request_requirements : proof
+
+sacrament_requests ||--o{ sacrament_payments : payments
+users ||--o{ sacrament_payments : received_by
+
+sacrament_requests ||--o{ sacrament_certificates : certificates
+media_assets ||--o{ sacrament_certificates : file
+users ||--o{ sacrament_certificates : issued_by
+
+sacrament_requests ||--|| sacrament_baptism_details : details
+sacrament_requests ||--|| sacrament_first_communion_details : details
+sacrament_requests ||--|| sacrament_confirmation_details : details
+sacrament_requests ||--|| sacrament_marriage_details : details
+members ||--o{ sacrament_marriage_details : groom
+members ||--o{ sacrament_marriage_details : bride
+sacrament_requests ||--|| sacrament_funeral_details : details
+sacrament_requests ||--|| sacrament_blessing_details : details
+
+users ||--o{ catechism_classes : teaches
+catechism_classes ||--o{ catechism_enrollments : enrolls
+members ||--o{ catechism_enrollments : student
+catechism_classes ||--o{ catechism_attendance : attendance
+members ||--o{ catechism_attendance : attends
+
+donation_types ||--o{ donations : categorizes
+members ||--o{ donations : donor
+users ||--o{ donations : received_by
+donations ||--o{ donation_items : items
+
+income_categories ||--o{ income_entries : categorizes
+users ||--o{ income_entries : received_by
+
+expense_categories ||--o{ expense_entries : categorizes
+users ||--o{ expense_entries : created_by
+
+users ||--o{ receipts : issued_by
+media_assets ||--o{ receipts : file
+
+supplies ||--o{ supply_movements : moves
+users ||--o{ supply_movements : moved_by
+
+users ||--o{ announcements : creates
+members ||--o{ prayer_requests : requests
+
+users ||--o{ gallery_albums : creates
+gallery_albums ||--o{ gallery_items : contains
+media_assets ||--o{ gallery_items : media
+
+members ||--o{ pastoral_visits : member
+families ||--o{ pastoral_visits : family
+users ||--o{ pastoral_visits : priest
+
+families ||--o{ home_blessings : family
+users ||--o{ home_blessings : priest
+
+certificate_types ||--o{ certificate_requests : type
+members ||--o{ certificate_requests : subject
+members ||--o{ certificate_requests : requested_by
+media_assets ||--o{ certificate_requests : file
+
+users ||--o{ outreach_projects : creates
+outreach_projects ||--o{ outreach_beneficiaries : has
+members ||--o{ outreach_beneficiaries : member
+outreach_projects ||--o{ outreach_distributions : has
+outreach_beneficiaries ||--o{ outreach_distributions : receives
+outreach_distributions ||--o{ outreach_distribution_items : items
+

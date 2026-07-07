@@ -1,0 +1,3 @@
+<?php
+// Ministries page
+

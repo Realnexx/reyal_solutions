@@ -1,0 +1,263 @@
+<?php
+// Check if user is already logged in
+if (session_status() == PHP_SESSION_NONE) {
+    session_start();
+}
+
+// If user is already logged in, redirect to admin dashboard
+if (isset($_SESSION['user_id']) || isset($_SESSION['logged_in'])) {
+    header("Location: ../admin/index.php");
+    exit();
+}
+?>
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reyal Solutions - Login</title>
+  <link rel="shortcut icon" type="image/png" href="../admin/assets/images/logos/favicon.png" />
+  <link rel="stylesheet" href="../admin/assets/css/styles.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+  <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+</head>
+
+<body>
+  <!--  Body Wrapper -->
+  <div class="page-wrapper" id="main-wrapper" data-layout="vertical" data-navbarbg="skin6" data-sidebartype="full"
+    data-sidebar-position="fixed" data-header-position="fixed">
+    <div
+      class="position-relative overflow-hidden radial-gradient min-vh-100 d-flex align-items-center justify-content-center">
+      <div class="d-flex align-items-center justify-content-center w-100">
+        <div class="row justify-content-center w-100">
+          <div class="col-md-8 col-lg-6 col-xxl-3">
+            <div class="card mb-0">
+              <div class="card-body">
+                <a href="./index.html" class="text-nowrap logo-img text-center d-block py-3 w-100">
+                  <img src="../admin/assets/images/logos/reyal.jpg" width="180" alt="">
+                </a>
+                <p class="text-center">Admin Access Portal</p>
+                <form id="loginForm">
+                  <div class="mb-3">
+                    <label for="exampleInputUsername" class="form-label">Username</label>
+                    <input type="text" class="form-control" name="username" id="exampleInputUsername" aria-describedby="usernameHelp" required>
+                  </div>
+                  <div class="mb-4">
+                    <label for="exampleInputPassword1" class="form-label">Password</label>
+                    <input type="password" class="form-control" name="password" id="exampleInputPassword1" required>
+                  </div>
+                  <div class="d-flex align-items-center justify-content-between mb-4">
+                    <div class="form-check">
+                      <input class="form-check-input primary" type="checkbox" value="" id="showPassword">
+                      <label class="form-check-label text-dark" for="showPassword">
+                        Show Password
+                      </label>
+                    </div>
+                    <a class="text-primary fw-bold" href="#">Forgot Password ?</a>
+                  </div>
+                  <div class="mb-4">
+                    <label for="roleSelect" class="form-label">Role</label>
+                    <select class="form-select" id="roleSelect" name="role" required>
+                      <option value="" selected disabled>Select Role</option>
+                      <option value="1">Administrator</option>
+                      <option value="2">Manager</option>
+                      <option value="3">Staff</option>
+                    </select>
+                  </div>
+                 
+                  <button type="submit" class="btn btn-primary w-100 py-8 fs-4 mb-4 rounded-2">Sign In</button>
+                  <div class="d-flex align-items-center justify-content-center mb-3">
+                    <span class="border-top w-100 me-2"></span>
+                    <span class="text-muted small">or </span>
+                    <span class="border-top w-100 ms-2"></span>
+                  </div>
+                  <button type="button" class="btn btn-outline-primary w-100 py-3 mb-4 rounded-2">
+                    <i class="ti ti-brand-google me-2"></i> Sign in with Google
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="../admin/assets/libs/jquery/dist/jquery.min.js"></script>
+  <script src="../admin/assets/libs/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script>
+    // Toggle password visibility based on checkbox
+    $('#showPassword').on('change', function() {
+      const passwordInput = $('#exampleInputPassword1');
+      if ($(this).is(':checked')) {
+        passwordInput.attr('type', 'text');
+      } else {
+        passwordInput.attr('type', 'password');
+      }
+      console.log('Password visibility toggled:', $(this).is(':checked') ? 'visible' : 'hidden');
+    });
+    
+    // Function to disable form during cooldown
+    function disableLoginForm(cooldownTime) {
+      console.log('Disabling form for cooldown period:', cooldownTime, 'seconds');
+      const submitBtn = $('button[type="submit"]');
+      submitBtn.prop('disabled', true);
+      submitBtn.html('Please wait... ' + cooldownTime + 's');
+      
+      // Disable form fields
+      $('#exampleInputUsername, #exampleInputPassword1, #roleSelect').prop('disabled', true);
+      console.log('Form fields disabled');
+      
+      // Update the countdown
+      const countdownInterval = setInterval(function() {
+        console.log('Cooldown timer:', cooldownTime);
+        cooldownTime--;
+        if (cooldownTime <= 0) {
+          console.log('Cooldown finished, re-enabling form');
+          clearInterval(countdownInterval);
+          submitBtn.html('Sign In');
+          submitBtn.prop('disabled', false);
+          $('#exampleInputUsername, #exampleInputPassword1, #roleSelect').prop('disabled', false);
+          console.log('Form re-enabled');
+        } else {
+          submitBtn.html('Please wait... ' + cooldownTime + 's');
+        }
+      }, 1000);
+      
+      // Store the interval ID so it can be cleared if needed
+      window.loginCooldownInterval = countdownInterval;
+    }
+    
+    // Function to enable form
+    function enableLoginForm() {
+      console.log('Manually enabling form');
+      const submitBtn = $('button[type="submit"]');
+      submitBtn.html('Sign In');
+      submitBtn.prop('disabled', false);
+      $('#exampleInputUsername, #exampleInputPassword1, #roleSelect').prop('disabled', false);
+      
+      // Clear any existing cooldown interval
+      if (window.loginCooldownInterval) {
+        console.log('Clearing existing cooldown interval');
+        clearInterval(window.loginCooldownInterval);
+      }
+    }
+    
+    // Handle form submission with AJAX
+    $('#loginForm').on('submit', function(e) {
+      console.log('Login form submitted');
+      e.preventDefault();
+      
+      // Check if form is disabled
+      const isDisabled = $('button[type="submit"]').prop('disabled');
+      console.log('Submit button disabled:', isDisabled);
+      if (isDisabled) {
+        console.log('Form is disabled, returning without processing');
+        return;
+      }
+      
+      // Get form data
+      const username = $('#exampleInputUsername').val();
+      const password = $('#exampleInputPassword1').val();
+      const role = $('#roleSelect').val();
+      
+      console.log('Form data:', {username, password: '***', role});
+      
+      // Show loading state and disable form fields
+      const submitBtn = $('button[type="submit"]');
+      const originalText = submitBtn.html();
+      submitBtn.html('<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Signing In...').prop('disabled', true);
+      
+      // Also disable form fields during submission to prevent duplicate submissions
+      $('#exampleInputUsername, #exampleInputPassword1, #roleSelect').prop('disabled', true);
+      console.log('Form submitted, UI updated to loading state');
+      
+      $.ajax({
+        url: '../admin/actions/admin_action_login.php',
+        type: 'POST',
+        data: {
+          action: 'login',
+          username: username,
+          password: password,
+          role: role
+        },
+        success: function(response) {
+          console.log('AJAX success:', response);
+          // Handle response
+          if(response.success) {
+            console.log('Login successful, redirecting');
+            // Show success message
+            Swal.fire({
+              icon: 'success',
+              title: 'Login Successful!',
+              text: 'Welcome back, redirecting to dashboard...',
+              timer: 2000,
+              showConfirmButton: false
+            }).then(function() {
+              window.location.href = '../admin/index.php';
+            });
+          } else {
+            console.log('Login failed, re-enabling form');
+            // Re-enable form fields after failed attempt
+            $('#exampleInputUsername, #exampleInputPassword1, #roleSelect').prop('disabled', false);
+            // Reset button to original state
+            submitBtn.html(originalText).prop('disabled', false);
+            
+            // Check if there's a cooldown period
+            if (response.cooldown) {
+              console.log('Cooldown detected:', response.cooldown, 'seconds');
+              // Show error message
+              Swal.fire({
+                icon: 'error',
+                title: 'Login Blocked',
+                text: response.message,
+              });
+              
+              // Disable form for cooldown period
+              disableLoginForm(response.cooldown);
+            } else {
+              console.log('Regular login failure, showing error');
+              // Show error message
+              Swal.fire({
+                icon: 'error',
+                title: 'Login Failed',
+                text: response.message || 'Invalid credentials or account error',
+              });
+            }
+          }
+        },
+        error: function(xhr, status, error) {
+          console.log('AJAX error:', {xhr, status, error});
+          console.log('Response text:', xhr.responseText);
+          
+          // Reset button to original state
+          submitBtn.html(originalText).prop('disabled', false);
+          
+          // Re-enable form fields
+          $('#exampleInputUsername, #exampleInputPassword1, #roleSelect').prop('disabled', false);
+          
+          // Show error message
+          Swal.fire({
+            icon: 'error',
+            title: 'Connection Error',
+            text: 'Unable to connect to the server. Please try again later. Details: ' + error,
+          });
+        },
+      });
+    });
+    
+    // Handle Google login
+    $('button:contains("Sign in with Google")').on('click', function() {
+      console.log('Google login clicked');
+      Swal.fire({
+        title: 'Google Authentication',
+        text: 'Google login functionality would be implemented here',
+        icon: 'info',
+        confirmButtonText: 'OK'
+      });
+    });
+  </script>
+</body>
+
+</html>

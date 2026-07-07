@@ -1,0 +1,3 @@
+<?php
+// Role-permission checker
+

@@ -1,0 +1,23 @@
+CREATE TABLE `services` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(120) NOT NULL,
+  `description` text DEFAULT NULL,
+  `category_id` bigint(20) unsigned DEFAULT NULL,
+  `status` enum('active','inactive','pending') NOT NULL DEFAULT 'active',
+  `pricing_type` enum('fixed','hourly','package') NOT NULL DEFAULT 'fixed',
+  `price` decimal(12,2) DEFAULT NULL,
+  `min_price` decimal(12,2) DEFAULT NULL,
+  `max_price` decimal(12,2) DEFAULT NULL,
+  `duration_days` int(11) DEFAULT NULL,
+  `duration_text` varchar(120) DEFAULT NULL,
+  `features` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`features`)),
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `image` varchar(255) DEFAULT NULL,
+  `category` varchar(100) DEFAULT NULL,
+  `duration` varchar(100) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_services_status` (`status`),
+  KEY `idx_services_category` (`category_id`),
+  CONSTRAINT `fk_services_category` FOREIGN KEY (`category_id`) REFERENCES `service_categories` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
